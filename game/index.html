@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emberfall Tactics — Ashes of the Nine Banners</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',sans-serif;color:#ece5d3;
+background:radial-gradient(1200px 700px at 50% -10%,#3d2c4e,#17131f 60%,#100d16);min-height:100vh}
+header{display:flex;align-items:center;gap:14px;padding:8px 18px;border-bottom:2px solid #c9a84c55;
+background:linear-gradient(90deg,#241a33,#31224a,#241a33)}
+h1{font-size:21px;margin:0;letter-spacing:.3px;white-space:nowrap}h1 .sub{font-size:13px;color:#c9b98a;font-weight:400}
+button{font:inherit;white-space:nowrap;cursor:pointer;border:1px solid #c9a84c88;background:#2c2140;color:#ece5d3;
+border-radius:8px;padding:7px 13px}button:hover:not(:disabled){background:#3d2d58}
+button:disabled{opacity:.42;cursor:default}button.primary{background:#8a5a1d;border-color:#ffd94d;font-weight:700}
+button.active{background:#5b2d8a;border-color:#c07dff}
+.spacer{flex:1}.hint{color:#b7a982;font-size:12px}
+/* menu */
+#menu{max-width:1240px;margin:0 auto;padding:10px 20px}
+.tagline{font-size:15px;color:#d8cba4;margin:2px 0 10px}
+#missions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mission{text-align:left;padding:11px 13px;display:flex;flex-direction:column;gap:4px;min-height:96px;white-space:normal;
+background:linear-gradient(160deg,#33254f,#221839);border:1px solid #c9a84c66}
+.mission b{font-size:15px}.mission small{color:#cbbd95;line-height:1.35}
+#catalogue{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+#catalogue h3{margin:8px 0 6px;color:#ffd94d;font-size:15px}
+.cat{display:flex;gap:7px;align-items:baseline;padding:2px 0;border-bottom:1px solid #ffffff14;font-size:13px;flex-wrap:wrap}
+.cat small{color:#b7a982}
+.token{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
+border:2px solid #ffe27a;color:#fff8e6;font-size:18px;flex:none;text-shadow:0 1px 2px #000}
+.token.sm{width:24px;height:24px;font-size:13px}
+.swatch{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid #0008;vertical-align:-3px}
+/* battle */
+#battle{display:none;grid-template-columns:252px 712px 300px;gap:10px;justify-content:center;padding:8px 10px}
+.panel{background:#1e1730e6;border:1px solid #c9a84c44;border-radius:12px;padding:10px;overflow:hidden}
+.panel h3{margin:2px 0 8px;color:#ffd94d;font-size:14px}
+#objective{font-size:13px;line-height:1.5;color:#d8cba4}
+.rrow{display:flex;gap:7px;align-items:center;padding:3px 4px;font-size:13px;border-radius:6px}
+.rrow b{margin-left:auto}.rrow.now{background:#c9a84c33}.rrow.dead{opacity:.45;text-decoration:line-through}
+.rrow small{color:#b7a982}
+#log{font-size:12px;line-height:1.45;color:#cbbd95;height:196px;overflow:hidden;margin-top:8px;
+border-top:1px solid #ffffff1a;padding-top:6px}
+#initiative{display:flex;align-items:center;gap:3px;flex-wrap:nowrap;overflow:hidden;margin-bottom:6px}
+.init{display:inline-flex;flex-direction:column;align-items:center;width:34px;padding:2px 0;border-radius:8px;
+background:#2c2140;border:2px solid #555;font-size:16px;line-height:1.05}
+.init small{font-size:9px;color:#b7a982}.init.player{border-color:#58c95e}.init.enemy{border-color:#e0483a}
+.init.now{background:#c9a84c;color:#17131f;transform:scale(1.14)}.init.now small{color:#17131f}
+.init.done{opacity:.45}.init.dead{opacity:.25;text-decoration:line-through}
+.arrow{color:#8a7c5c;font-size:11px}
+#turnBanner{font-size:15px;margin:2px 0 6px}
+#board{border:2px solid #c9a84c88;border-radius:10px;box-shadow:0 10px 34px #000a;display:block}
+.card{background:#2a1f42;border:1px solid #c9a84c44;border-radius:10px;padding:9px;margin-bottom:8px;font-size:13px}
+.card.dim{color:#b7a982;line-height:1.5}
+.uhead{display:flex;gap:9px;align-items:center;margin-bottom:7px}.uhead small{color:#b7a982}
+.hpbar{position:relative;height:16px;background:#14101f;border-radius:8px;overflow:hidden;margin-bottom:7px}
+.hpbar i{position:absolute;inset:0;width:100%;background:linear-gradient(90deg,#3f9e4d,#58c95e)}
+.hpbar span{position:absolute;inset:0;text-align:center;font-size:11px;font-weight:700;text-shadow:0 1px 2px #000}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:12px;color:#d8cba4}
+.ab{margin-top:7px;background:#3d2d58;border-radius:8px;padding:6px 8px}.ab small{color:#cbbd95}
+.cd{color:#ff9d8a}.status{margin-top:6px;color:#ffd94d;font-size:12px}
+.forecast{border-color:#ff5040;background:#3a1f2e}
+.frow{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #ffffff14}
+.forecast button{margin-top:8px;margin-right:6px}
+.actions{display:flex;gap:8px;margin:8px 0}.actions button{flex:1;padding:10px 4px;font-weight:600}
+.overlay{position:fixed;inset:0;background:#0d0a14cc;display:none;align-items:center;justify-content:center;z-index:9}
+.sheet{background:linear-gradient(165deg,#33254f,#1e1730);border:2px solid #c9a84c;border-radius:16px;
+padding:26px 34px;max-width:640px;max-height:92vh;overflow:auto;box-shadow:0 24px 60px #000}
+.sheet h2{margin:0 0 12px;font-size:30px}.sheet li{margin:5px 0;line-height:1.45}
+.scoreGrid{display:grid;grid-template-columns:auto auto;gap:5px 26px;font-size:15px}
+.rank{font-size:26px;color:#ffd94d}
+</style></head><body>
+<header>
+  <h1>🏰 Emberfall Tactics <span class="sub">— Ashes of the Nine Banners · turn-based tactics</span></h1>
+  <div class="spacer"></div>
+  <span class="hint">Mouse + keyboard · H help · M sound</span>
+  <button id="btnMute">🔊 Sound on [M]</button>
+  <button id="btnHelp">❓ How to play [H]</button>
+  <button id="btnMenu">🗺 Campaign</button>
+</header>
+
+<main id="menu">
+  <p class="tagline">Lead the Company of the Nine Banners through <b>4 missions</b> — a river ford, a shrine defence,
+  a lava caldera boss fight and a winter siege. <b>8 hero classes</b> with signature abilities face
+  <b>10 enemy kinds</b> across <b>12 terrain types</b>. Units act in initiative order (fastest first);
+  every attack shows a damage forecast before you commit.</p>
+  <div id="missions"></div>
+  <div id="catalogue"></div>
+</main>
+
+<main id="battle">
+  <section class="panel">
+    <h3 id="missionName"></h3>
+    <div id="objective"></div>
+    <h3 style="margin-top:12px">⚔ Your company</h3>
+    <div id="roster"></div>
+    <div id="foesLeft" style="margin-top:6px;color:#ff9d8a;font-size:13px"></div>
+    <div id="log"></div>
+  </section>
+  <section>
+    <div id="initiative"></div>
+    <div id="turnBanner"></div>
+    <canvas id="board" width="700" height="500"></canvas>
+    <div class="hint" style="margin-top:5px">Click blue tile = move · click red enemy = forecast, click again / Attack = strike ·
+    Arrows move cursor · Enter select · Tab cycle targets · Q ability · Space wait · Esc cancel</div>
+  </section>
+  <section class="panel">
+    <h3>⭐ Acting unit</h3>
+    <div id="currentCard"></div>
+    <div class="actions">
+      <button id="btnAbility">✦ Ability [Q]</button>
+      <button id="btnWait">⏳ Wait [Space]</button>
+    </div>
+    <div id="forecast"></div>
+    <h3>🔍 Inspection</h3>
+    <div id="focusCard"></div>
+  </section>
+</main>
+
+<div class="overlay" id="help"><div class="sheet">
+  <h2>❓ How to play</h2>
+  <ul>
+    <li><b>Initiative order:</b> every unit — yours and the enemy's — acts once per round, fastest (⚡SPD) first. The strip above the board shows who is next.</li>
+    <li><b>Your activation:</b> click a <span style="color:#7db8ff">blue tile</span> to move (terrain costs movement), then click a <span style="color:#ff8a7a">red enemy</span> to see the <b>damage forecast</b> — damage, hit %, crit %, and the counterattack you would take — then confirm.</li>
+    <li><b>Abilities [Q]:</b> each hero class has a signature ability with a cooldown: Shield Wall, Piercing Charge, Arrow Volley, Ember Nova, Deep Freeze, Mend, Venom Blade, Wild Rally.</li>
+    <li><b>Terrain matters:</b> forest/mountain/fort grant DEF and evasion, mountains extend ranged fire, shrines and forts heal, lava burns, rivers block everyone except Druids — bridges are chokepoints.</li>
+    <li><b>Status effects:</b> poison and burn tick each activation, freeze steals a turn, shields absorb damage.</li>
+    <li><b>Objectives:</b> rout the enemy, survive the shrine defence, slay Warlord Brakka, or seize the fort of Karhold. Score and rank (S/A/B/C) reward speed and survivors; progress saves in your browser.</li>
+    <li><b>Keys:</b> arrows + Enter, Tab cycles targets, Q ability, Space wait, Esc cancel, H help, M mute.</li>
+  </ul>
+  <button id="btnCloseHelp" class="primary">⚔ To battle!</button>
+</div></div>
+
+<div class="overlay" id="endOverlay"><div class="sheet">
+  <h2 id="endTitle"></h2><div id="endBody"></div>
+  <div style="display:flex;gap:10px;margin-top:18px">
+    <button id="btnNext" class="primary">▶ Next mission</button>
+    <button id="btnRetry">↻ Replay</button>
+    <button id="btnEndMenu">🗺 Campaign map</button>
+  </div>
+</div></div>
+
+<script type="module" src="src/main.js"></script>
+</body></html>
